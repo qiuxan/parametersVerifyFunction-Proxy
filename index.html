@@ -1,0 +1,37 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+<script>
+
+    function Add(num1, num2) {
+        return num1 + num2;
+    }
+
+    function ParameterVerifyFunction(func, ...types){
+        const proxy = new Proxy(func,{
+            apply(target, thisArg, argumentsList) {
+                types.forEach((type, index) => {
+                    if(typeof argumentsList[index] !== type){
+                        throw new TypeError(`Argument at position ${index} is not of type ${type}, received ${typeof argumentsList[index]}, value: ${argumentsList[index]}`);
+                    }
+                });
+                return Reflect.apply(target, thisArg, argumentsList);
+            }
+        })
+        return proxy;
+    }
+
+    const VerifiedAdd = ParameterVerifyFunction(Add, 'number', 'number');
+
+    console.log(VerifiedAdd(5, 10)); // 15
+
+    console.log(VerifiedAdd(5, '10')); // Throws TypeError
+
+</script>
+</html>
